@@ -1,9 +1,4 @@
 import {
-  applyContentFilters,
-  getContentConfig,
-  type ContentSection,
-} from "@/lib/content-config"
-import {
   applyResolvedNoteToContentItem,
   resolveCatalogEventsByIdentity,
 } from "@/lib/content-note-resolution"
@@ -28,12 +23,6 @@ interface GetContentCatalogDataOptions {
 interface ContentCatalogData {
   items: ContentItem[]
   availableTags: string[]
-}
-
-type HomepageSectionItems = {
-  courses: ContentItem[]
-  videos: ContentItem[]
-  documents: ContentItem[]
 }
 
 type PurchaseSummary = NonNullable<ContentItem["purchases"]>[number]
@@ -291,25 +280,6 @@ export async function getContentCatalogData({
   return {
     items,
     availableTags: buildAvailableTags(items),
-  }
-}
-
-export function sliceHomepageSections(items: ContentItem[]): HomepageSectionItems {
-  const contentConfig = getContentConfig()
-  const homepageConfig = contentConfig.homepage.sections
-
-  const filterSection = (
-    contentType: ContentItem["type"],
-    config: ContentSection
-  ): ContentItem[] => applyContentFilters(
-    items.filter((item) => item.type === contentType),
-    config.filters
-  )
-
-  return {
-    courses: filterSection("course", homepageConfig.courses),
-    videos: filterSection("video", homepageConfig.videos),
-    documents: filterSection("document", homepageConfig.documents),
   }
 }
 

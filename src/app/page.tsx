@@ -15,11 +15,11 @@ import * as Icons from "lucide-react"
 import Link from "next/link"
 import { getServerSession } from "next-auth"
 
-import { HomepageSectionCarousel } from "@/components/homepage/homepage-section-carousel"
+import { HomepageSections } from "@/components/homepage/homepage-section-carousel"
 import { authOptions } from "@/lib/auth"
 import { getHomepageIcon } from "@/lib/copy-icons"
-import { getContentConfig, getEnabledHomepageSections } from "@/lib/content-config"
-import { getContentCatalogData, sliceHomepageSections } from "@/lib/content-catalog.server"
+import { getEnabledHomepageSections, sliceHomepageSections } from "@/lib/content-config"
+import { getContentCatalogData } from "@/lib/content-catalog.server"
 import { copyConfig } from "@/lib/copy"
 
 interface HeroStat {
@@ -96,8 +96,6 @@ function normalizeHomepageCtaHref(href: string | undefined, fallback = "/content
 
 export default async function Home() {
   const homepage = copyConfig.homepage
-  const contentConfig = getContentConfig()
-  const enabledSections = getEnabledHomepageSections()
   const session = await getServerSession(authOptions)
   const { items } = await getContentCatalogData({
     surface: "homepage",
@@ -105,7 +103,9 @@ export default async function Home() {
     includeLessonVideos: false,
     includeLessonDocuments: false,
   })
+  // Keep the client payload and relay retries limited to the configured homepage cards.
   const sectionItems = sliceHomepageSections(items)
+  const homepageItems = getEnabledHomepageSections().flatMap((section) => sectionItems[section])
   const heroStatsConfig = normalizeHomepageStats(homepage.stats as unknown)
 
   const heroStats: HeroStat[] = heroStatsConfig.map((stat) => ({
@@ -242,20 +242,7 @@ export default async function Home() {
         </div>
       </Section>
 
-      {enabledSections.map((sectionType) => {
-        const sectionConfig = contentConfig.homepage.sections[sectionType]
-        const itemsForSection = sectionItems[sectionType]
-        return (
-          <HomepageSectionCarousel
-            key={sectionType}
-            title={sectionConfig.title}
-            description={sectionConfig.description}
-            items={itemsForSection}
-            sectionType={sectionType}
-            carouselConfig={sectionConfig.carousel}
-          />
-        )
-      })}
+      <HomepageSections items={homepageItems} />
 
       <Section spacing="lg" className="bg-muted/50">
         <div className="text-center space-y-4 sm:space-y-6">

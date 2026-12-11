@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/carousel"
 import type { ContentItem } from "@/data/types"
 import { useCatalogNoteRepair } from "@/hooks/useCatalogNoteRepair"
-import type { ContentSection } from "@/lib/content-config"
+import {
+  getContentConfig,
+  getEnabledHomepageSections,
+  sliceHomepageSections,
+  type ContentSection,
+} from "@/lib/content-config"
 
 export interface HomepageSectionCarouselProps {
   title: string
@@ -38,6 +43,25 @@ function getEmptyStateCopy(sectionType: HomepageSectionCarouselProps["sectionTyp
   }
 }
 
+export function HomepageSections({ items }: { items: ContentItem[] }) {
+  // A late note can turn a fallback document into a video. Repair the cards together
+  // so the destination carousel applies its own filters, ordering and item limit.
+  const repairedItems = useCatalogNoteRepair(items)
+  const sections = sliceHomepageSections(repairedItems)
+  const config = getContentConfig().homepage.sections
+
+  return getEnabledHomepageSections().map((sectionType) => (
+    <HomepageSectionCarousel
+      key={sectionType}
+      title={config[sectionType].title}
+      description={config[sectionType].description}
+      items={sections[sectionType]}
+      sectionType={sectionType}
+      carouselConfig={config[sectionType].carousel}
+    />
+  ))
+}
+
 export const HomepageSectionCarousel = ({
   title,
   description,
@@ -45,8 +69,6 @@ export const HomepageSectionCarousel = ({
   sectionType,
   carouselConfig,
 }: HomepageSectionCarouselProps) => {
-  const repairedItems = useCatalogNoteRepair(items)
-
   return (
     <Section spacing="lg" className={getSectionClassName(sectionType)}>
       <div className="space-y-8">
@@ -55,7 +77,7 @@ export const HomepageSectionCarousel = ({
           <p className="text-muted-foreground">{description}</p>
         </div>
 
-        {repairedItems.length === 0 ? (
+        {items.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-muted-foreground">{getEmptyStateCopy(sectionType)}</p>
           </div>
@@ -68,7 +90,7 @@ export const HomepageSectionCarousel = ({
             className="w-full"
           >
             <CarouselContent className="-ml-2 md:-ml-4">
-              {repairedItems.map((item) => (
+              {items.map((item) => (
                 <CarouselItem
                   key={item.id}
                   className={`pl-2 md:pl-4 basis-full ${

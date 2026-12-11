@@ -3,7 +3,8 @@ import { encodeAddress, RelayPool, type NostrEvent } from "snstr"
 
 import { globalCache } from "@/lib/cache"
 import { resolveHomepageNotes } from "@/lib/homepage-notes.server"
-import { getContentCatalogData, sliceHomepageSections } from "@/lib/content-catalog.server"
+import { getContentCatalogData } from "@/lib/content-catalog.server"
+import { sliceHomepageSections } from "@/lib/content-config"
 import { EVENT_ID_BATCH_SIZE } from "@/lib/nostr-fetch-service"
 import { getRelays } from "@/lib/nostr-relays"
 
