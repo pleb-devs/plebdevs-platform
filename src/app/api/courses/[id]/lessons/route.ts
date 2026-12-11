@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { LessonAdapter } from '@/lib/db-adapter'
+import { withPreviewLessons } from '../../../../../../prisma/seed/preview-catalog'
 import { authOptions } from '@/lib/auth'
 
 /**
@@ -18,7 +19,7 @@ export async function GET(
     const session = await getServerSession(authOptions)
     const lessons = await LessonAdapter.findByCourseIdWithResources(id, session?.user?.id ?? null)
 
-    return NextResponse.json({ lessons })
+    return NextResponse.json({ lessons: withPreviewLessons(lessons) })
   } catch (error) {
     console.error('Error fetching course lessons:', error)
     return NextResponse.json(

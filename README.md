@@ -189,6 +189,10 @@ docker compose up app   # Full stack
 - Callback: `http://localhost:3000/api/account/oauth-callback`
 - Set `GITHUB_LINK_CLIENT_ID` and `GITHUB_LINK_CLIENT_SECRET`
 
+## Vercel preview database
+
+Each Vercel preview applies pending migrations and inserts missing sample catalog entries into a dedicated preview database. Configure the preview-only database fingerprint before the first deployment or after a credential rotation. See [preview database setup](llm/context/database-schema.md#vercel-previews).
+
 ## CI/CD Production Gate
 
 Production gating is defined in `.github/workflows/deploy-gate.yml`.

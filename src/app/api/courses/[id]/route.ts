@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { isAdmin } from '@/lib/admin-utils';
 import { z } from 'zod';
+import { previewNote, withPreviewLessons } from '../../../../../prisma/seed/preview-catalog';
 
 /**
  * Validation schema for course updates
@@ -93,7 +94,8 @@ export async function GET(
     return NextResponse.json({
       course: {
         ...course,
-        lessons: lessonsWithResources,
+        note: previewNote(course.id, course.noteId),
+        lessons: withPreviewLessons(lessonsWithResources),
         purchases,
         hasPurchased,
         requiresPurchase
