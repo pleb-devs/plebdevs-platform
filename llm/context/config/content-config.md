@@ -119,6 +119,12 @@ Array defining homepage section order:
 
 Only enabled sections are rendered; unrecognized keys are ignored.
 
+### Homepage note resolution
+
+The homepage loads courses, resources, prices and viewer purchases from the database on each request. `src/lib/homepage-notes.server.ts` requests current Nostr addresses and stored note references together. Each relay gets an independent subscription with a 1.5-second deadline. The server prefers current author-scoped notes and uses stored references as a fallback. Missing notes keep their database cards and remain eligible for client repair. The server sends only cards selected for enabled sections. The browser repairs those cards together and reapplies section filters, sorting and limits so a late video note can move a card from Documents to Videos.
+
+The in-memory cache shares only public relay responses for 60 seconds. Its key includes the relay URLs and filters. The full `/content` library retains its existing retry behavior.
+
 ## Content Page Configuration
 
 ### filters

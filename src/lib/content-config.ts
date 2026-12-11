@@ -1,4 +1,5 @@
 import contentConfig from "../../config/content.json"
+import type { ContentItem } from "@/data/types"
 import type { RelaySet } from "@/lib/nostr-relays"
 import { getIcon, type LucideIcon } from "@/lib/icons-config"
 import { normalizeSkipSeconds, type SkipSeconds } from "@/lib/video-playback"
@@ -97,6 +98,25 @@ export function getEnabledHomepageSections(): ContentType[] {
   return config.homepage.sectionOrder.filter(
     section => config.homepage.sections[section]?.enabled
   )
+}
+
+export function sliceHomepageSections(items: ContentItem[]): Record<ContentType, ContentItem[]> {
+  const contentConfig = getContentConfig()
+  const homepageConfig = contentConfig.homepage.sections
+
+  const filterSection = (
+    contentType: ContentItem["type"],
+    config: ContentSection
+  ): ContentItem[] => applyContentFilters(
+    items.filter((item) => item.type === contentType),
+    config.filters
+  )
+
+  return {
+    courses: filterSection("course", homepageConfig.courses),
+    videos: filterSection("video", homepageConfig.videos),
+    documents: filterSection("document", homepageConfig.documents),
+  }
 }
 
 export function filterContentByPrice<T extends { price: number }>(

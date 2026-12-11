@@ -11,8 +11,8 @@ import {
 import { DEFAULT_RELAYS, getRelays } from './nostr-relays'
 
 const HEX_64_REGEX = /^[0-9a-f]{64}$/i
-const EVENT_ID_BATCH_SIZE = 10
-const DTAG_EVENT_PRIORITY: EventPriorityConfig = {
+export const EVENT_ID_BATCH_SIZE = 10
+export const DTAG_EVENT_PRIORITY: EventPriorityConfig = {
   30004: 4,
   30023: 3,
   30402: 2,
