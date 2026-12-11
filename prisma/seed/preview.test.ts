@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { PrismaClient } from "../../src/generated/prisma"
+import { formatNoteIdentifier } from "../../src/lib/note-identifiers"
 import { parseCourseEvent, parseEvent } from "../../src/data/types"
 import { previewDatabaseUrl, seedPreview } from "./preview"
 import { previewAuthor, previewCourse, previewLessons, previewNote, previewNoteId, previewResources } from "./preview-catalog"
@@ -35,6 +36,7 @@ describe("preview setup", () => {
     expect(parseCourseEvent(previewNote(id, previewNoteId(id))!).title).toBe(previewCourse.title)
     for (const resource of previewResources) {
       const event = previewNote(resource.id, previewNoteId(resource.id))!
+      expect(formatNoteIdentifier(event, resource.id)).toBeUndefined()
       expect(parseEvent(event)).toMatchObject({
         title: resource.title, type: resource.videoUrl ? "video" : "document",
       })
