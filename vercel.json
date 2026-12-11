@@ -1,4 +1,5 @@
 {
+  "buildCommand": "if [ \"$VERCEL_ENV\" = preview ]; then npm run db:preview; fi && npm run build",
   "crons": [
     {
       "path": "/api/views/flush",

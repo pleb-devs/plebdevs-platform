@@ -30,6 +30,20 @@ npx prisma migrate dev --name descriptive_name
 # 3. Regenerate the Prisma client
 ```
 
+### Vercel previews
+
+The Vercel build command runs `npm run db:preview` before the application build only for Preview deployments. It checks the Vercel environment and verifies the exact `DATABASE_URL` against `PREVIEW_DATABASE_URL_SHA256` before invoking `prisma migrate deploy`. A missing or mismatched fingerprint stops the preview build without applying migrations.
+
+Connect a dedicated Postgres database to Preview only. When creating or rotating its credentials, set `PREVIEW_DATABASE_URL_SHA256` for the same environment from the direct preview connection string. With only the intended preview URL loaded in the shell, run this from the linked Vercel project:
+
+```sh
+node -e 'process.stdout.write(require("node:crypto").createHash("sha256").update(process.env.DATABASE_URL).digest("hex"))' | vercel env add PREVIEW_DATABASE_URL_SHA256 --environment preview --sensitive --force --yes
+```
+
+All preview branches share one schema. A migration runs before merge and persists even if the later build fails or the branch closes. Keep changes compatible with other branches or use a separate preview database and matching branch-specific fingerprint for incompatible work.
+
+The seed inserts a non-login author, one course with two lessons, a standalone document and a video in one transaction. Repeated builds preserve existing rows and edits. The server supplies unsigned local metadata for the matching fixture IDs only in Preview. The seed never publishes to Nostr, creates credentials or grants admin access. The separate `db:seed` demo publisher is not part of deployment.
+
 ### Production/Staging Deployment
 
 ```bash

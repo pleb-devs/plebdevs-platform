@@ -3,6 +3,7 @@ import type { NostrEvent } from "snstr"
 import type { ResourceContentInitialMeta } from "@/app/content/components/resource-content-meta"
 import { checkCourseUnlockViaLessons } from "@/lib/course-access"
 import { ResourceAdapter } from "@/lib/db-adapter"
+import { previewNote } from "../../prisma/seed/preview-catalog"
 import { fetchResourceEventOnServer } from "@/lib/resource-event-resolution"
 
 interface GetResourcePageDataOptions {
@@ -98,6 +99,9 @@ export async function getResourcePageData({
       shouldNotFound: true,
     }
   }
+
+  const localNote = previewNote(resourceId, meta?.resourceNoteId)
+  if (localNote) return { event: localNote, initialMeta: meta, shouldNotFound: false }
 
   const lookup = await fetchResourceEventOnServer(resourceId, meta?.resourceNoteId)
 

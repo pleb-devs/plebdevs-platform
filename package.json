@@ -17,6 +17,7 @@
     "ci:migrate:deploy": "prisma migrate deploy",
     "db:migrate:platform": "tsx scripts/migrate-plebdevs-platform-data.ts",
     "postinstall": "if [ -n \"$DATABASE_URL\" ]; then prisma generate; fi; patch-package || true",
+    "db:preview": "tsx prisma/prepare-preview.ts",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts"
   },

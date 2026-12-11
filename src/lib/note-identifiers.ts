@@ -10,6 +10,9 @@ function getDTagValue(note?: NostrEvent | null): string | undefined {
 }
 
 export function formatNoteIdentifier(note?: NostrEvent | null, fallbackId?: string | null): string | undefined {
+  // Unsigned, authorless preview content has no public Nostr address.
+  if (note && !note.pubkey && !note.sig) return undefined
+
   if (note) {
     const identifier = getDTagValue(note)
     if (identifier) {

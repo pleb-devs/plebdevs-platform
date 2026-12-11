@@ -2,6 +2,7 @@ import {
   applyResolvedNoteToContentItem,
   resolveCatalogEventsByIdentity,
 } from "@/lib/content-note-resolution"
+import { withPreviewNotes } from "../../prisma/seed/preview-catalog"
 import { resolveHomepageNotes } from "@/lib/homepage-notes.server"
 import { copyConfig } from "@/lib/copy"
 import { CourseAdapter, LessonAdapter, PurchaseAdapter, ResourceAdapter } from "@/lib/db-adapter"
@@ -186,7 +187,7 @@ export async function getContentCatalogData({
   const resolveNotes = surface === "homepage" ? resolveHomepageNotes : resolveCatalogEventsByIdentity
   const includeAnyLessonResources = includeLessonVideos || includeLessonDocuments
 
-  const [courses, resources] = await Promise.all([
+  const [courseRows, resourceRows] = await Promise.all([
     CourseAdapter.findAll(),
     ResourceAdapter.findAll({
       includeLessonResources: includeAnyLessonResources,
@@ -194,10 +195,15 @@ export async function getContentCatalogData({
     }),
   ])
 
+  // Local preview notes already have display metadata and never need relay lookups.
+  const courses = withPreviewNotes(courseRows)
+  const resources = withPreviewNotes(resourceRows)
+  const remoteCourses = courses.filter(course => !course.note)
+  const remoteResources = resources.filter(resource => !resource.note)
   const [courseResolution, resourceResolution, overlayPurchases, linkedResourceIds] = await Promise.all([
-    courses.length > 0
+    remoteCourses.length > 0
       ? resolveNotes(
-          courses.map((course) => ({
+          remoteCourses.map((course) => ({
             id: course.id,
             noteId: course.noteId,
             authorPubkey: course.user?.pubkey,
@@ -209,9 +215,9 @@ export async function getContentCatalogData({
           eventsByEntityId: new Map<string, NostrEvent>(),
           unresolvedEntityIds: new Set<string>(),
         }),
-    resources.length > 0
+    remoteResources.length > 0
       ? resolveNotes(
-          resources.map((resource) => ({
+          remoteResources.map((resource) => ({
             id: resource.id,
             noteId: resource.noteId,
             authorPubkey: resource.user?.pubkey,
@@ -241,7 +247,7 @@ export async function getContentCatalogData({
     normalizeCourseItem(
       course,
       {
-        note: courseResolution.eventsByEntityId.get(course.id),
+        note: course.note ?? courseResolution.eventsByEntityId.get(course.id),
         noteResolved: !courseResolution.unresolvedEntityIds.has(course.id),
       },
       normalizedOverlay.courses
@@ -253,7 +259,7 @@ export async function getContentCatalogData({
       normalizeResourceItem(
         resource,
         {
-          note: resourceResolution.eventsByEntityId.get(resource.id),
+          note: resource.note ?? resourceResolution.eventsByEntityId.get(resource.id),
           noteResolved: !resourceResolution.unresolvedEntityIds.has(resource.id),
         },
         normalizedOverlay.resources
