@@ -7,6 +7,7 @@ import {
   applyResolvedNoteToContentItem,
   resolveCatalogEventsByIdentity,
 } from "@/lib/content-note-resolution"
+import { resolveHomepageNotes } from "@/lib/homepage-notes.server"
 import { copyConfig } from "@/lib/copy"
 import { CourseAdapter, LessonAdapter, PurchaseAdapter, ResourceAdapter } from "@/lib/db-adapter"
 import { resolvePreferredDisplayName } from "@/lib/profile-display"
@@ -21,6 +22,7 @@ interface GetContentCatalogDataOptions {
   viewerUserId?: string | null
   includeLessonVideos: boolean
   includeLessonDocuments: boolean
+  surface?: "homepage" | "library"
 }
 
 interface ContentCatalogData {
@@ -190,7 +192,9 @@ export async function getContentCatalogData({
   viewerUserId,
   includeLessonVideos,
   includeLessonDocuments,
+  surface = "library",
 }: GetContentCatalogDataOptions): Promise<ContentCatalogData> {
+  const resolveNotes = surface === "homepage" ? resolveHomepageNotes : resolveCatalogEventsByIdentity
   const includeAnyLessonResources = includeLessonVideos || includeLessonDocuments
 
   const [courses, resources] = await Promise.all([
@@ -203,7 +207,7 @@ export async function getContentCatalogData({
 
   const [courseResolution, resourceResolution, overlayPurchases, linkedResourceIds] = await Promise.all([
     courses.length > 0
-      ? resolveCatalogEventsByIdentity(
+      ? resolveNotes(
           courses.map((course) => ({
             id: course.id,
             noteId: course.noteId,
@@ -217,7 +221,7 @@ export async function getContentCatalogData({
           unresolvedEntityIds: new Set<string>(),
         }),
     resources.length > 0
-      ? resolveCatalogEventsByIdentity(
+      ? resolveNotes(
           resources.map((resource) => ({
             id: resource.id,
             noteId: resource.noteId,

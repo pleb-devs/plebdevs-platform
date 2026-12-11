@@ -100,6 +100,7 @@ export default async function Home() {
   const enabledSections = getEnabledHomepageSections()
   const session = await getServerSession(authOptions)
   const { items } = await getContentCatalogData({
+    surface: "homepage",
     viewerUserId: session?.user?.id ?? null,
     includeLessonVideos: false,
     includeLessonDocuments: false,
